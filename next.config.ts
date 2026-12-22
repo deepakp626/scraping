@@ -1,8 +1,14 @@
 import type { NextConfig } from "next";
+import { LEGACY_CODING_TOOL_REDIRECTS } from "./app/[slug]/lib/codingToolRoutes";
 
 const nextConfig: NextConfig = {
   async redirects() {
     return [
+      ...LEGACY_CODING_TOOL_REDIRECTS.map(({ source, destination }) => ({
+        source,
+        destination,
+        permanent: true,
+      })),
       {
         source: "/tooles/converter-tooles/:path*",
         destination: "/tools/converter-tools/:path*",

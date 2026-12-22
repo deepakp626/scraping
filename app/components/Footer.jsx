@@ -2,8 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
+import BrandLogo from './BrandLogo';
 import { 
-  Zap, 
   Github, 
   Twitter, 
   Linkedin, 
@@ -56,18 +56,8 @@ const Footer = () => {
           
           {/* Brand & Newsletter Column */}
           <div className="sm:col-span-2 lg:col-span-4 flex flex-col gap-6">
-            <Link href="/" className="flex items-center gap-2.5 group w-fit">
-              <div className="w-10 h-10 bg-linear-to-tr from-orange-500 to-amber-500 rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/20 group-hover:scale-105 transition-transform">
-                <Zap className="fill-white text-white" size={20} />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-bold tracking-tight text-white flex items-center">
-                  Compile<span className="text-orange-400">Pilot</span>
-                </span>
-                <span className="text-[10px] text-orange-400 font-semibold tracking-wider -mt-0.5">
-                  compilepilot.com
-                </span>
-              </div>
+            <Link href="/" className="group w-fit">
+              <BrandLogo variant="dark" size="lg" />
             </Link>
             <p className="text-slate-400 text-sm max-w-sm leading-relaxed">
               Enterprise-grade web scraping solutions, verified catalog datasets, and free high-performance developer tools built for modern engineering teams.

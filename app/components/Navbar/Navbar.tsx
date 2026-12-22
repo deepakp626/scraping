@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
+import BrandLogo from '../BrandLogo';
 import { ToolsMegaMenu, toolCategories } from './ToolsMegaMenu';
 import { DatasetsMegaMenu, datasetIndustries } from './DatasetsMegaMenu';
 import { ServicesMegaMenu, servicesColumns } from './ServicesMegaMenu';
@@ -11,7 +12,6 @@ import {
   X,
   ChevronDown,
   ChevronRight,
-  Zap,
   Search,
   FileText,
   Code,
@@ -171,18 +171,8 @@ const Navbar = () => {
         >
           {/* Logo */}
           <motion.div variants={itemVariants} className="group cursor-pointer">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex justify-center items-center bg-gradient-to-br from-orange-500 to-amber-600 shadow-md shadow-orange-500/20 rounded-xl w-10 h-10 group-hover:rotate-6 transition-transform">
-                <Zap className="fill-white text-white" size={20} />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-bold text-white text-xl leading-none tracking-tight">
-                  Compile<span className="text-orange-400">Pilot</span>
-                </span>
-                <span className="mt-0.5 font-semibold text-[10px] text-orange-400 tracking-wider">
-                  compilepilot.com
-                </span>
-              </div>
+            <Link href="/">
+              <BrandLogo variant="dark" size="md" />
             </Link>
           </motion.div>
 
@@ -344,18 +334,8 @@ const Navbar = () => {
             >
               {/* Drawer Header */}
               <div className="top-0 z-10 sticky flex justify-between items-center bg-white px-5 py-4 border-slate-100 border-b">
-                <Link href="/" onClick={closeMobileMenu} className="flex items-center gap-2.5">
-                  <div className="flex justify-center items-center bg-gradient-to-br from-orange-500 to-amber-600 shadow-sm rounded-xl w-9 h-9">
-                    <Zap className="fill-white text-white" size={18} />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="font-bold text-slate-900 text-lg leading-none tracking-tight">
-                      Compile<span className="text-orange-600">Pilot</span>
-                    </span>
-                    <span className="mt-0.5 font-semibold text-[10px] text-orange-600 tracking-wider">
-                      compilepilot.com
-                    </span>
-                  </div>
+                <Link href="/" onClick={closeMobileMenu} className="group">
+                  <BrandLogo variant="light" size="sm" />
                 </Link>
 
                 <button

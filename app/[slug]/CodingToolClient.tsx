@@ -2,7 +2,6 @@
 
 import React, { useMemo } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { 
   Terminal, 
   Play, 
@@ -28,244 +27,47 @@ import {
   CheckCircle2,
   Keyboard
 } from "lucide-react";
-// import { CodeRunEditor } from "../components";
-import { MonacoCodeRunEditor } from "../monaco-components";
-import { LANGUAGES, getLanguage } from "../lib/languages";
+import { MonacoCodeRunEditor } from "./monaco-components";
+import { LANGUAGES, getLanguage } from "./lib/languages";
 
-/**
- * Intelligent Language Detector
- * Normalizes incoming URL slug and maps it to the supported language ID.
- */
-function detectLanguageFromSlug(rawSlug: string): string {
-  if (!rawSlug) return "python";
-  
-  let slug = "";
-  try {
-    slug = decodeURIComponent(rawSlug).toLowerCase().trim();
-  } catch {
-    slug = rawSlug.toLowerCase().trim();
-  }
+const LANGUAGE_ICONS: Record<
+  string,
+  React.ComponentType<{ className?: string; style?: React.CSSProperties }>
+> = {
+  python: Terminal,
+  javascript: Play,
+  typescript: SquareCode,
+  html: Code,
+  css: Palette,
+  sql: Database,
+  json: FileJson,
+  xml: FileCode,
+  cpp: Cpu,
+  c: Cpu,
+  java: Coffee,
+  go: Zap,
+  rust: Hammer,
+  ruby: Gem,
+  csharp: Hash,
+  swift: Feather,
+  kotlin: Layers,
+  markdown: BookOpen,
+};
 
-  // 1. Direct match in LANGUAGES
-  if (LANGUAGES[slug]) {
-    return slug;
-  }
+type CodingToolClientProps = {
+  languageId: string;
+  toolName: string;
+  toolAction: string;
+};
 
-  // 2. Comprehensive alias dictionary
-  const aliasMap: Record<string, string> = {
-    // Python
-    py: "python",
-    python3: "python",
-    "python-playground": "python",
-    "python-runner": "python",
-    "python-compiler": "python",
-    "python-online-compiler": "python",
-    "python-editor": "python",
-
-    // JavaScript
-    js: "javascript",
-    node: "javascript",
-    nodejs: "javascript",
-    "js-runner": "javascript",
-    "javascript-runner": "javascript",
-    "javascript-playground": "javascript",
-    "node-runner": "javascript",
-
-    // TypeScript
-    ts: "typescript",
-    "ts-playground": "typescript",
-    "typescript-playground": "typescript",
-    "ts-runner": "typescript",
-
-    // C++
-    cpp: "cpp",
-    "c++": "cpp",
-    cplusplus: "cpp",
-    "c-plus-plus": "cpp",
-    "cpp-playground": "cpp",
-    "cpp-compiler": "cpp",
-
-    // C
-    c: "c",
-    clang: "c",
-    gcc: "c",
-    "c-playground": "c",
-    "c-compiler": "c",
-
-    // C#
-    cs: "csharp",
-    "c#": "csharp",
-    csharp: "csharp",
-    "c-sharp": "csharp",
-    "csharp-playground": "csharp",
-    "csharp-compiler": "csharp",
-
-    // Java
-    java: "java",
-    "java-playground": "java",
-    "java-runner": "java",
-    "java-compiler": "java",
-
-    // Go
-    go: "go",
-    golang: "go",
-    "go-playground": "go",
-    "golang-playground": "go",
-
-    // Rust
-    rust: "rust",
-    rs: "rust",
-    "rust-compiler": "rust",
-    "rust-playground": "rust",
-
-    // PHP
-    php: "php",
-    "php-playground": "php",
-    "php-runner": "php",
-
-    // Ruby
-    ruby: "ruby",
-    rb: "ruby",
-    "ruby-playground": "ruby",
-    "ruby-runner": "ruby",
-
-    // Kotlin
-    kotlin: "kotlin",
-    kt: "kotlin",
-    "kotlin-playground": "kotlin",
-
-    // Swift
-    swift: "swift",
-    "swift-playground": "swift",
-
-    // Bash
-    bash: "bash",
-    sh: "bash",
-    shell: "bash",
-    "bash-shell-runner": "bash",
-    "bash-runner": "bash",
-    "shell-runner": "bash",
-
-    // SQL
-    sql: "sql",
-    mysql: "sql",
-    postgres: "sql",
-    postgresql: "sql",
-    sqlite: "sql",
-    "sql-formatter": "sql",
-    "sql-playground": "sql",
-
-    // Web & Markup
-    html: "html",
-    htm: "html",
-    "html-beautifier": "html",
-    css: "css",
-    "css-formatter": "css",
-    json: "json",
-    "json-formatter": "json",
-    "json-formatter-validator": "json",
-    "json-to-yaml": "json",
-    xml: "xml",
-    "xml-parser": "xml",
-    "xml-parser-formatter": "xml",
-    yaml: "yaml",
-    yml: "yaml",
-    "yaml-formatter": "yaml",
-    "yaml-to-json": "yaml",
-    markdown: "markdown",
-    md: "markdown",
-    "markdown-editor": "markdown",
-
-    // Scripting & Others
-    r: "r",
-    "r-lang": "r",
-    "r-playground": "r",
-    scala: "scala",
-    "scala-playground": "scala",
-    lua: "lua",
-    "lua-playground": "lua",
-    haskell: "haskell",
-    hs: "haskell",
-    "haskell-playground": "haskell",
-    dart: "dart",
-    "dart-playground": "dart",
-    perl: "perl",
-    pl: "perl",
-    "perl-playground": "perl",
-  };
-
-  if (aliasMap[slug]) {
-    return aliasMap[slug];
-  }
-
-  // 3. Heuristic Substring Matching
-  if (slug.includes("python") || slug.startsWith("py")) return "python";
-  if (slug.includes("typescript") || slug.startsWith("ts")) return "typescript";
-  if (slug.includes("javascript") || slug.startsWith("js") || slug.includes("node")) return "javascript";
-  if (slug.includes("c++") || slug.includes("cpp") || slug.includes("plus")) return "cpp";
-  if (slug.includes("csharp") || slug.includes("c-sharp") || slug.startsWith("cs")) return "csharp";
-  if (slug.includes("rust")) return "rust";
-  if (slug.includes("golang") || slug.startsWith("go")) return "go";
-  if (slug.includes("java") && !slug.includes("script")) return "java";
-  if (slug.includes("php")) return "php";
-  if (slug.includes("ruby")) return "ruby";
-  if (slug.includes("kotlin")) return "kotlin";
-  if (slug.includes("swift")) return "swift";
-  if (slug.includes("bash") || slug.includes("shell")) return "bash";
-  if (slug.includes("sql")) return "sql";
-  if (slug.includes("html")) return "html";
-  if (slug.includes("css")) return "css";
-  if (slug.includes("json")) return "json";
-  if (slug.includes("xml")) return "xml";
-  if (slug.includes("yaml") || slug.includes("yml")) return "yaml";
-  if (slug.includes("markdown") || slug.includes("md")) return "markdown";
-  if (slug.includes("lua")) return "lua";
-  if (slug.includes("scala")) return "scala";
-  if (slug.includes("haskell")) return "haskell";
-  if (slug.includes("dart")) return "dart";
-  if (slug.includes("perl")) return "perl";
-  if (slug === "c" || slug.startsWith("c-")) return "c";
-
-  return "python";
-}
-
-/**
- * Helper to get icon for specific language
- */
-function getLanguageIcon(langId: string) {
-  switch (langId) {
-    case "python": return Terminal;
-    case "javascript": return Play;
-    case "typescript": return SquareCode;
-    case "html": return Code;
-    case "css": return Palette;
-    case "sql": return Database;
-    case "json": return FileJson;
-    case "xml": return FileCode;
-    case "cpp": return Cpu;
-    case "c": return Cpu;
-    case "java": return Coffee;
-    case "go": return Zap;
-    case "rust": return Hammer;
-    case "ruby": return Gem;
-    case "csharp": return Hash;
-    case "swift": return Feather;
-    case "kotlin": return Layers;
-    case "markdown": return BookOpen;
-    default: return Code;
-  }
-}
-
-export default function DynamicCodeToolPage() {
-  // Use useParams hook dynamically as requested
-  const params = useParams();
-  const slugParam = params?.["code-tool-slug"];
-  const rawSlug = Array.isArray(slugParam) ? slugParam[0] : (slugParam || "");
-
-  // Auto-detect programming language based on slug
-  const detectedLangId = useMemo(() => detectLanguageFromSlug(rawSlug), [rawSlug]);
+export default function CodingToolClient({
+  languageId,
+  toolName,
+  toolAction,
+}: CodingToolClientProps) {
+  const detectedLangId = languageId;
   const langConfig = useMemo(() => getLanguage(detectedLangId) || LANGUAGES.python, [detectedLangId]);
-  const LangIcon = useMemo(() => getLanguageIcon(detectedLangId), [detectedLangId]);
+  const LangIcon = LANGUAGE_ICONS[detectedLangId] ?? Code;
 
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col">
@@ -273,7 +75,7 @@ export default function DynamicCodeToolPage() {
       <header className="bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3.5 shrink-0">
         <div className="max-w-[98%] 2xl:max-w-[1600px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           
-          {/* Left: Breadcrumbs + Title + Auto-Detected Badge */}
+          {/* Left: Breadcrumbs + Title + Route Badge */}
           <div className="flex items-center gap-3 flex-wrap">
             <div 
               className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs"
@@ -291,7 +93,7 @@ export default function DynamicCodeToolPage() {
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-                  {langConfig.name} Online Playground
+                  {toolName} {toolAction} Online
                 </h1>
                 <span 
                   className="px-2 py-0.5 text-[11px] font-bold rounded-full uppercase tracking-wider"
@@ -301,7 +103,7 @@ export default function DynamicCodeToolPage() {
                     border: `1px solid ${langConfig.color}40`
                   }}
                 >
-                  Auto-Detected
+                  Configured
                 </span>
                 {langConfig.info?.version && (
                   <span className="hidden md:inline-block px-2 py-0.5 text-[11px] bg-slate-100 text-slate-600 rounded-md font-mono border border-slate-200">
@@ -372,7 +174,7 @@ export default function DynamicCodeToolPage() {
               <div>
                 <div className="flex items-center gap-2 text-primary-theme font-semibold text-xs mb-2">
                   <Lightbulb className="w-4 h-4" />
-                  <span>Pro Tip for {langConfig.name}</span>
+                  <span>Pro Tip for {toolName}</span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed font-mono bg-slate-50 p-2.5 rounded-lg border border-slate-100">
                   {langConfig.info?.tip || "Write clean, modular code. Use the Output tab to inspect return values and errors."}

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { CODING_TOOL_ROUTES } from "./[slug]/lib/codingToolRoutes";
 
 export const revalidate = 3600; // Cache and revalidate every hour for fresh indexing
 
@@ -146,54 +147,7 @@ const IMAGE_TOOL_SLUGS = [
 ];
 
 // Coding Tools
-const CODING_TOOL_SLUGS = [
-  "python",
-  "javascript",
-  "typescript",
-  "html",
-  "css",
-  "sql",
-  "json",
-  "xml",
-  "cpp",
-  "java",
-  "go",
-  "rust",
-  "php",
-  "ruby",
-  "markdown",
-  "bash",
-  "csharp",
-  "swift",
-  "kotlin",
-  "yaml",
-  "json-to-yaml",
-  "yaml-to-json",
-  "c",
-  "assembly",
-  "basic",
-  "clojure",
-  "cobol",
-  "lisp",
-  "d",
-  "elixir",
-  "erlang",
-  "fsharp",
-  "fortran",
-  "groovy",
-  "haskell",
-  "lua",
-  "objectivec",
-  "ocaml",
-  "octave",
-  "pascal",
-  "perl",
-  "plaintext",
-  "prolog",
-  "r",
-  "scala",
-  "vbnet",
-];
+const CODING_TOOL_SLUGS = CODING_TOOL_ROUTES.map(({ slug }) => slug);
 
 // Fallback blog slugs if API is temporarily unavailable during build
 const FALLBACK_BLOG_POSTS = [
@@ -263,13 +217,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
-      url: `${SITE_URL}/dataset`,
+      url: `${SITE_URL}/datasets`,
       lastModified: currentDate,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
-      url: `${SITE_URL}/dataset/e-commerce-dataset`,
+      url: `${SITE_URL}/datasets/ecommerce`,
       lastModified: currentDate,
       changeFrequency: "weekly",
       priority: 0.8,
@@ -364,7 +318,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // 8. Coding Tools
   const codingToolPages: MetadataRoute.Sitemap = CODING_TOOL_SLUGS.map((slug) => ({
-    url: `${SITE_URL}/tools/coding-tools/${slug}`,
+    url: `${SITE_URL}/${slug}`,
     lastModified: currentDate,
     changeFrequency: "monthly",
     priority: 0.7,
