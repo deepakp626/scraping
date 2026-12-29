@@ -278,24 +278,105 @@
   font-size: inherit;
 }
 
-.blog-page-css .blog-prose table {
+.blog-page-css .blog-prose .blog-table-scroll {
   width: 100%;
-  border-collapse: collapse;
+  overflow-x: auto;
   margin: 1.5rem 0;
+  border-radius: 1rem;
+  scrollbar-color: #fb923c #f1f5f9;
+  scrollbar-width: thin;
+}
+
+.blog-page-css .blog-prose .blog-table-scroll::-webkit-scrollbar {
+  height: 0.625rem;
+}
+
+.blog-page-css .blog-prose .blog-table-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 999px;
+}
+
+.blog-page-css .blog-prose .blog-table-scroll::-webkit-scrollbar-thumb {
+  background: #fb923c;
+  border-radius: 999px;
+}
+
+.blog-page-css .blog-prose table {
+  width: 100% !important;
+  min-width: 640px !important;
+  margin: 0 !important;
+  border: 8px solid #fed7aa !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border-radius: 1rem;
+  background-color: #ffffff !important;
   font-size: 0.9375rem;
+  line-height: 1.55;
+  table-layout: auto;
+  overflow: hidden;
+}
+
+.blog-page-css .blog-prose caption {
+  padding: 0.75rem 1rem;
+  color: #64748b;
+  font-size: 0.875rem;
+  text-align: left;
+  caption-side: bottom;
 }
 
 .blog-page-css .blog-prose th,
 .blog-page-css .blog-prose td {
-  padding: 0.75rem 1rem;
-  text-align: left;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 0.75rem 1rem !important;
+  text-align: left !important;
+  vertical-align: top;
+  border: 0 !important;
+  border-right: 1px solid #e2e8f0 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  color: #334155 !important;
 }
 
 .blog-page-css .blog-prose th {
-  font-weight: 600;
-  color: #0f172a;
-  background-color: #f8fafc;
+  background-color: #fff7ed !important;
+  color: #9a3412 !important;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.blog-page-css .blog-prose td {
+  background-color: #ffffff !important;
+}
+
+.blog-page-css .blog-prose tbody tr:nth-child(even) td {
+  background-color: #f8fafc !important;
+}
+
+.blog-page-css .blog-prose tbody tr:hover td {
+  background-color: #fff7ed !important;
+}
+
+.blog-page-css .blog-prose tr th:last-child,
+.blog-page-css .blog-prose tr td:last-child {
+  border-right: 0 !important;
+}
+
+.blog-page-css .blog-prose tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+.blog-page-css .blog-prose thead tr:first-child th:first-child {
+  border-top-left-radius: 0.9375rem;
+}
+
+.blog-page-css .blog-prose thead tr:first-child th:last-child {
+  border-top-right-radius: 0.9375rem;
+}
+
+.blog-page-css .blog-prose tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 0.9375rem;
+}
+
+.blog-page-css .blog-prose tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 0.9375rem;
 }
 
 .blog-page-css .blog-prose hr {

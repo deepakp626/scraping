@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import "@/app/blog.css";
 
@@ -49,6 +49,38 @@ export default function BlogPostClient({
   error: string | null;
 }) {
   const [linkCopied, setLinkCopied] = useState(false);
+  const [htmlContent, setHtmlContent] = useState(
+    blog?.html_content ?? "",
+  );
+
+  useEffect(() => {
+    const sourceHtml = blog?.html_content ?? "";
+
+    if (typeof DOMParser === "undefined") {
+      setHtmlContent(sourceHtml);
+      return;
+    }
+
+    const documentFragment = new DOMParser().parseFromString(
+      sourceHtml,
+      "text/html",
+    );
+
+    documentFragment.querySelectorAll("table").forEach((table) => {
+      if (
+        table.parentElement?.classList.contains("blog-table-scroll")
+      ) {
+        return;
+      }
+
+      const scrollWrapper = documentFragment.createElement("div");
+      scrollWrapper.className = "blog-table-scroll";
+      table.parentNode?.insertBefore(scrollWrapper, table);
+      scrollWrapper.appendChild(table);
+    });
+
+    setHtmlContent(documentFragment.body.innerHTML);
+  }, [blog?.html_content]);
 
   const readingTime = blog?.html_content
     ? estimateReadingTime(blog.html_content)
@@ -268,7 +300,7 @@ export default function BlogPostClient({
               <div className="blog-content-card">
                 <div
                   className="blog-prose"
-                  dangerouslySetInnerHTML={{ __html: blog.html_content }}
+                  dangerouslySetInnerHTML={{ __html: htmlContent }}
                 />
               </div>
 
