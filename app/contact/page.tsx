@@ -38,9 +38,9 @@ const Contact = () => {
                     {/* Hero / Info Section */}
                     <div className="flex flex-col gap-8">
                         <div>
-                            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-white mb-6">
+                            <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-white mb-6">
                                 Get in <span className="text-transparent bg-clip-text bg-linear-to-r from-orange-400 to-amber-600">Touch</span>
-                            </h1>
+                            </h2>
                             <p className="text-slate-400 text-lg leading-relaxed max-w-md">
                                 Have a question about our scraping tools? Want to discuss a custom feature? We'd love to hear from you.
                             </p>
